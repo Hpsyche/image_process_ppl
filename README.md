@@ -1,1 +1,173 @@
-# image-process-ppl
+[Chinese Version](./README_CN.md)
+
+# Image Processing Pipeline
+
+A high-performance image processing pipeline component that provides a flexible and extensible way to process images with various operations.
+
+## Introduction
+This library provides a comprehensive set of image processing capabilities through a pipeline-based approach. It leverages the high-performance libvips library to deliver efficient image processing operations while maintaining excellent image quality.
+
+## Features
+
+- **Image Meta Query**: Query image information such as dimensions, EXIF data, color space mode, and frame count for animated images
+- **Single Image Process**: Support for common image processing operations including quality adjustment, format conversion, scaling, cropping, aspect ratio modification, rotation, blur, watermarking, rounded corners, and color/brightness adjustments
+- **Pipeline Image Process**: Custom processing workflows that dynamically generate processing nodes based on user parameters, particularly useful for real-time image processing and dynamic editing scenarios
+
+## Supported Operations
+
+### Format Support
+- JPEG
+- PNG
+- WebP
+- AVIF
+- HEIF
+- TIFF
+- GIF
+- BMP
+- PDF
+- SVG
+
+### Image Meta
+- Width: Image width
+- Height: Image height
+- Type: Image format type
+- EXIF: Image EXIF metadata
+- FrameCount: Number of frames (for animated images)
+
+### Basic Operations
+- Resize: Scale images to specified dimensions while maintaining aspect ratio by default, with options for non-proportional scaling
+- Crop: Crop images within specified regions
+- AspectRatio: Adjust image aspect ratio through cropping or padding
+- Rotate: Image rotation
+- Blur: Apply blur effects
+- Round: Add rounded corners
+- TextWatermark: Add text watermarks at specified positions
+- ImageWatermark: Add image watermarks at specified positions
+- HybridWatermark: Combine text and image watermarks with flexible positioning
+- ColorSpace: Color space processing for adjusting brightness, contrast, and other color properties
+- Format: Convert between supported image formats
+- Quality: Adjust image quality and compression
+- StripMetadata: Remove EXIF and other metadata
+
+### Pipeline Process
+Combine multiple image processing operations in sequence to create custom processing workflows.
+
+## Installation
+
+### System Requirements
+MACOS / Ubuntu 20.04 or later 
+
+### Image Kit Dependencies
+MACOS:
+```bash
+brew install libvips
+```
+
+Ubuntu:
+```bash
+chmod +x install.sh && sudo ./install.sh
+```
+
+Docker:
+```bash
+docker build -t image_process_v1 Dockerfile
+```
+
+### Go Environment
+```bash
+go get github.com/hpsyche/image-process-ppl
+```
+
+## Quick Start
+
+### GetImageMeta
+```go
+package main
+
+import (
+    "github.com/hpsyche/image-process-ppl/vips"
+    "github.com/hpsyche/image-process-ppl/ppl"
+    "github.com/hpsyche/image-process-ppl/pplModels"
+)
+
+func main() {
+    // Create a new processor
+    processor := ppl.NewProcessor()
+
+    // Load image
+    data, err := os.ReadFile("filePath")
+    if err != nil {
+        return
+    }
+    // Get image meta info
+    meta, err := processor.Metadata(data)
+    if err != nil {
+        return
+    }
+    fmt.Println(meta.Metadata)
+}
+```
+
+### ImageProcess
+```go
+package main
+
+import (
+    "github.com/hpsyche/image-process-ppl/vips"
+    "github.com/hpsyche/image-process-ppl/ppl"
+    "github.com/hpsyche/image-process-ppl/pplModels"
+)
+
+func main() {
+    // Create a new processor
+    processor := ppl.NewProcessor()
+
+    // Load image
+    data, err := os.ReadFile("filePath")
+    if err != nil {
+        return
+    }
+    // Get image meta info
+    meta, err := processor.Metadata(data)
+    if err != nil {
+        return
+    }
+    // Do process operations
+    resMeta, err := processor.Process(meta, &pplModels.ImageProcessInfo{
+        FlowInfos: []*pplModels.FlowInfo{
+            {
+                // 1. resize
+                Type: pplModels.ProcessTypeResize,
+                Resize: &pplModels.Resize{
+                    Type:  pplModels.ResizeByWidth,
+                    Width: 400,
+                },
+            },
+            {
+                // 2. crop
+                Type: pplModels.ProcessTypeCrop,
+                Crop: &pplModels.Crop{
+                    Width:  100,
+                    Height: 200,
+                    Center: true,
+                },
+            },
+        },
+        // 3. export to webp
+        Export: vips.ExportConfig{
+            Type: vips.WEBP,
+        },
+    })
+    if err != nil {
+        return
+    }
+    os.WriteFile("targetPath", resMeta.Data, 0644)
+}
+```
+
+## Roadmap
+
+- [ ] Add more image filters
+- [ ] Enhanced support for animated images
+- [ ] Improved documentation
+- [ ] Performance benchmarks
