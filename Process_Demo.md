@@ -4,7 +4,7 @@
 
 我们以Lena的原图为例，原图(512x512)：
 
-![ori.jpg](./testdata/ori.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/ori.jpg)
 
 # 图片处理
 
@@ -46,7 +46,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(400x400)：
 
-![ori.jpg](./testdata/resize_width_400.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/resize_width_400.jpg)
 
 按宽高比较小的边缩放，此方式会确保处理后的图片等比缩放后，宽高均大于指定值
 ```go
@@ -57,7 +57,7 @@ func TestProcess(t *testing.T) {
             Resize: &pplModels.Resize{
                 Type:  pplModels.ResizeBySmallScaleSide,
                 Width: 1000,
-                Height: 1000,
+                Heigh.t: 1000,
                 Stretch: true,
             },
         },
@@ -66,7 +66,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(1000x1000)：
 
-![ori.jpg](./testdata/resize_ss_1000_1000.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/resize_ss_1000_1000.jpg)
 
 
 按宽高比较大的边缩放，此方式会确保处理后的图片等比缩放后，宽高均小于指定值
@@ -86,7 +86,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(300x300)：
 
-![ori.jpg](./testdata/resize_bs_300_300.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/resize_bs_300_300.jpg)
 
 ## 裁剪
 从(0,200)裁剪出[300,100]的图片
@@ -107,7 +107,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(300x100)：
 
-![ori.jpg](./testdata/crop_0_200_300_100.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/crop_0_200_300_100.jpg)
 
 居中裁剪出[200,200]的图片
 ```go
@@ -126,7 +126,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(200x200)：
 
-![ori.jpg](./testdata/crop_center_200_200.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/crop_center_200_200.jpg)
 
 智能裁剪出[300,200]的图片（效果待优化，原理可参考：https://github.com/jwagner/smartcrop.js）
 ```go
@@ -145,7 +145,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(300x200)：
 
-![ori.jpg](./testdata/crop_smart_300_200.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/crop_smart_300_200.jpg)
 
 ## 指定宽高比
 
@@ -166,7 +166,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(384x512)：
 
-![ori.jpg](./testdata/aspect_ratio_center_3_4.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/aspect_ratio_center_3_4.jpg)
 
 补白底，原图居中，生成3:4的图片
 ```go
@@ -186,7 +186,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x682)：
 
-![ori.jpg](./testdata/aspect_ratio_white_bg_3_4.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/aspect_ratio_white_bg_3_4.jpg)
 
 将原图做高斯模糊做背景，模糊半径为5（近似模糊做加速），将图片处理为3:4，原图放置位置距离顶边10%）
 ```go
@@ -208,7 +208,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x682)：
 
-![ori.jpg](./testdata/aspect_ratio_blur_3_4.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/aspect_ratio_blur_3_4.jpg)
 
 ## 旋转
 
@@ -227,7 +227,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x512)：
 
-![ori.jpg](./testdata/rotate_90.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/rotate_90.jpg)
 
 ## 模糊
 
@@ -246,7 +246,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x512)：
 
-![ori.jpg](./testdata/blur_5.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/blur_5.jpg)
 
 当需要较强的模糊效果时，如果模糊半径较大，卷积运算增大，处理性能会比较差，因此可通过`Approximate`参数，设置近似模糊的效果。
 > 原理：将图片缩放到指定尺寸，添加模糊效果后再放大，以减小卷积运算量.
@@ -265,7 +265,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x512)：
 
-![ori.jpg](./testdata/blur_5_approximate.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/blur_5_approximate.jpg)
 
 ## 圆角
 
@@ -285,7 +285,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(200x200)：
 
-![ori.jpg](./testdata/round_incircle_100.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/round_incircle_100.jpg)
 
 对图片做圆角矩阵处理，圆角半径为100
 ```go
@@ -303,7 +303,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x512)：
 
-![ori.jpg](./testdata/round_rect_100.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/round_rect_100.jpg)
 
 ## 色彩空间调整
 
@@ -322,7 +322,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(200x200)：
 
-![ori.jpg](./testdata/colorspace_bright_incr_30.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/colorspace_bright_incr_30.jpg)
 
 ## 文字水印
 
@@ -346,7 +346,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x512)：
 
-![ori.jpg](./testdata/text_watermark.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/text_watermark.jpg)
 
 在[居中,距离底部5%]的相对位置添加"@hpsyche"的白色水印，字体大小为30，透明度0.5
 ```go
@@ -369,7 +369,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x512)：
 
-![ori.jpg](./testdata/text_watermark_releative_position.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/text_watermark_releative_position.jpg)
 
 添加"@hpsyche"的白色水印，字体大小为30，透明度0.5，旋转角度为45°，重复平铺，总共3行4列
 ```go
@@ -393,7 +393,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x512)：
 
-![ori.jpg](./testdata/text_watermark_replicate.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/text_watermark_replicate.jpg)
 
 ## 图片水印
 
@@ -404,7 +404,7 @@ func TestProcess(t *testing.T) {
         {
             Type: pplModels.ProcessTypeImageWatermark,
             ImageWatermark: &pplModels.ImageWatermark{
-                WatermarkURL:     "../testdata/github_logo.png",
+                WatermarkURL:     ".https://github.com/Hpsyche/testdata/raw/main/github_logo.png",
                 HorizontalCenter: true,
                 RelativePosition: true,
                 PositionY:        -5,
@@ -416,7 +416,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x512)：
 
-![ori.jpg](./testdata/image_watermark.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/image_watermark.jpg)
 
 
 ## 混合水印
@@ -431,7 +431,7 @@ func TestProcess(t *testing.T) {
         {
             Type: pplModels.ProcessTypeHybridWatermark,
             HybridWatermark: &pplModels.HybridWatermark{
-                WatermarkURL:     "../testdata/github_logo.png",
+                WatermarkURL:     ".https://github.com/Hpsyche/testdata/raw/main/github_logo.png",
                 HorizontalCenter: true,
                 RelativePosition: true,
                 PositionY:        -5,
@@ -448,7 +448,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x512)：
 
-![ori.jpg](./testdata/image_watermark.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/image_watermark.jpg)
 
 ## 图片格式转换
 
@@ -464,7 +464,7 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(512x512)：
 
-![ori.jpg](./testdata/quality_60.webp)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/quality_60.webp)
 
 ## 管道处理
 执行以下图片处理：
@@ -484,7 +484,7 @@ func TestProcess(t *testing.T) {
         {
             Type: pplModels.ProcessTypeImageWatermark,
             ImageWatermark: &pplModels.ImageWatermark{
-                WatermarkURL:     "../testdata/github_logo.png",
+                WatermarkURL:     ".https://github.com/Hpsyche/testdata/raw/main/github_logo.png",
                 HorizontalCenter: true,
                 RelativePosition: true,
                 PositionY:        -5,
@@ -499,4 +499,4 @@ func TestProcess(t *testing.T) {
 ```
 处理后的图片(400x400)：
 
-![ori.jpg](./testdata/mutli_process.jpg)
+![ori.jpg](https://github.com/Hpsyche/testdata/raw/main/mutli_process.jpg)
