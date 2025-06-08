@@ -447,11 +447,22 @@ func vipsRoundedRect(image *C.VipsImage, radius int) (*C.VipsImage, error) {
 	return out, nil
 }
 
-// vipsResize resizes the image to the specified dimensions
+// vipsResize resizes the image to the specified dimensions, but keep original aspect ratio
 func vipsResize(image *C.VipsImage, width, height int) (*C.VipsImage, error) {
 	var out *C.VipsImage
 	defer C.g_object_unref(C.gpointer(image))
 	err := C.vips_resize_bridge(image, &out, C.int(width), C.int(height))
+	if err != 0 {
+		return nil, catchVipsError()
+	}
+	return out, nil
+}
+
+// vipsResize resizes the image to the specified dimensions
+func vipsResizeForce(image *C.VipsImage, width, height int) (*C.VipsImage, error) {
+	var out *C.VipsImage
+	defer C.g_object_unref(C.gpointer(image))
+	err := C.vips_resize_force_bridge(image, &out, C.int(width), C.int(height))
 	if err != 0 {
 		return nil, catchVipsError()
 	}

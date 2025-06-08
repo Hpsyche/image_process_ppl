@@ -516,9 +516,17 @@ int vips_colourspace_bridge(VipsImage *in, VipsImage **out, VipsInterpretation s
 /**
  * Resize image
  */
-int vips_resize_bridge(VipsImage *image, VipsImage **out, int width, int height)
+int vips_resize_force_bridge(VipsImage *image, VipsImage **out, int width, int height)
 {
 	return vips_thumbnail_image(image, out, width, "height", height, "size", VIPS_SIZE_FORCE, NULL);
+}
+
+/**
+ * Resize image with keep aspect ratio
+ */
+int vips_resize_bridge(VipsImage *image, VipsImage **out, int width, int height)
+{
+	return vips_thumbnail_image(image, out, width, "height", height, NULL);
 }
 
 /**

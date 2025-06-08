@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-const testImg = "/Users/zihao.fu/Pictures/img_test/lena.jpg"
+const testImg = "../testdata/ori.jpg"
 
 func getData() ([]byte, error) {
 	return os.ReadFile(testImg)

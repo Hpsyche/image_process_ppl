@@ -165,6 +165,7 @@ int vips_brightness_bridge(VipsImage *in, VipsImage **out, double k);
 int vips_contrast_bridge(VipsImage *in, VipsImage **out, double k);
 int vips_gravity_bridge(VipsImage *in, VipsImage **out, int width, int height, double r, double g, double b);
 int vips_resize_bridge(VipsImage *image, VipsImage **out, int width, int height);
+int vips_resize_force_bridge(VipsImage *image, VipsImage **out, int width, int height);
 int mms_vips_crop(VipsImage *image, VipsImage **out, int left, int top, int width, int height);
 
 // Special Effects Functions

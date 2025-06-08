@@ -50,7 +50,7 @@ func (i *VipsInfo) Resize(width, height int) *VipsInfo {
 	if i.Error != nil {
 		return i
 	}
-	i.Image, i.Error = vipsResize(i.Image, width, height)
+	i.Image, i.Error = vipsResizeForce(i.Image, width, height)
 	return i
 }
 
@@ -102,7 +102,7 @@ func (i *VipsInfo) AddBlurBackGround(bg AddBlurBGConfig) *VipsInfo {
 		return i
 	}
 	// 1. Resize to specified size
-	i.Image, i.Error = vipsResize(i.Image, bg.Width, bg.Height)
+	i.Image, i.Error = vipsResizeForce(i.Image, bg.Width, bg.Height)
 	if i.Error != nil {
 		return i
 	}

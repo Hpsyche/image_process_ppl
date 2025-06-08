@@ -167,23 +167,20 @@ type Resize struct {
 	Height      int        // target height
 	Stretch     bool       // whether to stretch
 	ScaleRatio  float32    // scaling ratio
-	//RGB         []int32  // reserved field
 }
 
 // ResizeType represents the type of resizing
 type ResizeType int32
 
 const (
-	ResizeByWidth          ResizeType = 1  // resize by width
-	ResizeByHeight         ResizeType = 2  // resize by height
-	ResizeByLongSide       ResizeType = 3  // resize by long side
-	ResizeByShortSide      ResizeType = 4  // resize by short side
-	ResizeBySmallScaleSide ResizeType = 5  // resize by small scale side
-	ResizeByBigScaleSide   ResizeType = 6  // resize by big scale side
-	ResizeForce            ResizeType = 7  // force resize
-	ResizeByScaleRatio     ResizeType = 8  // resize by scale ratio
-	ResizeFillBackground   ResizeType = 9  // resize with background fill
-	ResizeByFileSize       ResizeType = 10 // resize by file size
+	ResizeByWidth          ResizeType = 1 // resize by width
+	ResizeByHeight         ResizeType = 2 // resize by height
+	ResizeByLongSide       ResizeType = 3 // resize by long side
+	ResizeByShortSide      ResizeType = 4 // resize by short side
+	ResizeBySmallScaleSide ResizeType = 5 // resize by small scale side
+	ResizeByBigScaleSide   ResizeType = 6 // resize by big scale side
+	ResizeForce            ResizeType = 7 // force resize
+	ResizeByScaleRatio     ResizeType = 8 // resize by scale ratio
 )
 
 // Rotate represents rotation parameters

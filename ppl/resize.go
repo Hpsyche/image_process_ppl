@@ -93,7 +93,7 @@ func getResizeSide(resize *pplModels.Resize, oriWidth int, oriHeight int) (resWi
 		} else {
 			resWidth = resize.Width
 		}
-	case pplModels.ResizeForce, pplModels.ResizeFillBackground:
+	case pplModels.ResizeForce:
 		// Force resize to exact dimensions (may cause distortion)
 		return int(resize.Width), int(resize.Height)
 	case pplModels.ResizeByScaleRatio:

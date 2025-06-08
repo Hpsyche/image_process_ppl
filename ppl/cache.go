@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -149,10 +151,16 @@ func (c *WatermarkCache) set(key string, info *WatermarkInfo) {
 
 // getFile downloads and processes a watermark image from URL
 func (c *WatermarkCache) getFile(url string) (*WatermarkInfo, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), c.config.DownloadTimeout)
-	defer cancel()
+	var data []byte
+	var err error
+	if strings.HasPrefix(url, "http://") || strings.HasPrefix(url, "https://") {
+		ctx, cancel := context.WithTimeout(context.Background(), c.config.DownloadTimeout)
+		defer cancel()
 
-	data, err := downloadImage(ctx, url)
+		data, err = downloadImage(ctx, url)
+	} else {
+		data, err = os.ReadFile(url)
+	}
 	if err != nil {
 		return nil, utils.ErrDownloadImage
 	}
