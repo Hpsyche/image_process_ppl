@@ -53,8 +53,21 @@ RUN echo '##### Build libspng #####' && \
         make && \
         make install
 
-ARG LIBSAOM_VERSION=release_v2.1
-ENV LIBSAOM_VERSION=${LIBSAOM_VERSION}
+ARG LIBAVIF_VERSION=3.8.0
+
+RUN echo '##### Build libaom #####' && \
+        cd / && \
+        git clone https://aomedia.googlesource.com/aom && \
+        cd aom && \
+        git checkout v${LIBAVIF_VERSION} && \
+        cd .. && \
+        mkdir build_aom && \
+        cd build_aom && \
+        cmake ../aom/ -DENABLE_TESTS=0 -DBUILD_SHARED_LIBS=1 && make && make install && \
+        ldconfig /usr/local/lib && \
+        cd .. && \
+        rm -rf aom && \
+        rm -rf build_aom
 
 ARG LIBHEIF_VERSION=1.17.6
 

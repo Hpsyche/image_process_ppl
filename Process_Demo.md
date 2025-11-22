@@ -1,3 +1,111 @@
+# ImageProcess Type 图片处理类型
+## Resize 缩放
+| 字段 | 类型 | 可选(必选) | 取值范围 | 含义 |
+|------|------|-------|-------|-----------|
+| Type | ResizeType | 必选 | [1,8] | 缩放类型，可选值：<br>1: 按宽度缩放<br>2: 按高度缩放<br>3: 按长边缩放<br>4: 按短边缩放<br>5: 按小比例边缩放<br>6: 按大比例边缩放<br>7: 强制缩放<br>8: 按比例缩放 |
+| CompareSize | int | 可选 | - | 比较尺寸，Type=3,4时必选 |
+| Width | int | 可选 | - | 目标宽度，Type=1,5,6时必选 |
+| Height | int | 可选 | - | 目标高度，Type=2,5,6时必选 |
+| Stretch | bool | 可选 | - | 尺寸是否向上拉伸，默认不会将图片宽高变大 |
+| ScaleRatio | float32 | 可选 | (0,100) | 缩放比例，Type=8时必选 |
+
+## Crop 裁剪
+| 字段 | 类型 | 可选(必选) | 取值范围 | 含义 |
+|------|------|-------|-------|-----------|
+| Width | int | 必选 | - | 裁剪宽度 |
+| Height | int | 必选 | - | 裁剪高度 |
+| PositionX | int | 可选 | - | 裁剪起始X坐标，Center=true时无效 |
+| PositionY | int | 可选 | - | 裁剪起始Y坐标，Center=true时无效 |
+| Center | bool | 可选 | - | 是否居中裁剪，默认false |
+| SmartCrop | bool | 可选 | - | 是否智能裁剪，默认false |
+
+## AspectRatio 指定宽高比
+| 字段 | 类型 | 可选(必选) | 取值范围 | 含义 |
+|------|------|-------|-------|-----------|
+| Type | AspectRatioType | 必选 | [1,4] | 处理类型，可选值：<br>1: 居中裁剪<br>2: 添加纯色背景<br>3: 原图高斯模糊为底做背景<br>4: 智能裁剪，[算法](https://github.com/jwagner/smartcrop.js) |
+| WidthRatio | int | 必选 | - | 宽度比例 |
+| HeightRatio | int | 必选 | - | 高度比例 |
+| RGB | []int32 | 可选 | - | 背景颜色，长度为3，Type=2时必选 |
+| BlurSigma | int | 可选 | - | 高斯模糊的模糊半径，Type=3时必选 |
+| BlurMarginLeft | int | 可选 | [0,100] | 模糊区域距离左边的间距，相对值，Type=3时必选 |
+| BlurMarginTop | int | 可选 | [0,100]- | 模糊区域距离顶边的间距，相对值，Type=3时必选 |
+| BlurHorizontalCenter | bool | 可选 | - | 原图是否在模糊区域水平居中，Type=3时必选，true时BlurMarginLeft不生效 |
+| BlurVerticalCenter | bool | 可选 | - | 原图是否在模糊区域水平居中，Type=3时必选，true时BlurMarginTop不生效 |
+| BlurApproximate | bool | 可选 | - | 是否使用近似模糊，以此加速模糊处理，Type=3时必选 |
+
+## Rotate 旋转
+| 字段 | 类型 | 可选(必选) | 取值范围 | 含义 |
+|------|------|-------|-------|-----------|
+| Angle | int | 必选 | (0,360) | 旋转角度 |
+
+## Blur 模糊
+| 字段 | 类型 | 可选(必选) | 取值范围 | 含义 |
+|------|------|-------|-------|-----------|
+| Sigma | int | 必选 | >0 | 正态分布的标准差 |
+| Approximate | bool | 可选 | - | 是否启用近似模糊模式，以此加速模糊处理 |
+
+## Round 圆角
+| 字段 | 类型 | 可选(必选) | 取值范围 | 含义 |
+|------|------|-------|-------|-----------|
+| Circle | int | 必选 | - | 圆角半径 |
+| Type | RoundType | 必选 | [0,1] | 圆角类型，可选值：<br>0: 内切圆<br>1: 圆角矩形 |
+
+## ColorSpace 色彩空间调整
+| 字段 | 类型 | 可选(必选) | 取值范围 | 含义 |
+|------|------|-------|-------|-----------|
+| Brightness | float64 | 可选 | [-250,250] | 亮度调整值 |
+| Contrast | float64 | 可选 | (0,5] | 对比度调整值 |
+
+## TextWatermark 文字水印
+| 字段 | 类型 | 可选(必选) | 取值范围 | 含义 |
+|------|------|-------|-------|-----------|
+| Text | string | 必选 | - | 水印文字内容 |
+| RGB | []int32 | 必选 | - | 文字颜色，长度为3 |
+| FontSize | int | 必选 | - | 字体大小 |
+| Font | string | 可选 | - | 字体 |
+| Dissolve | float32 | 可选 | [0,1] | 透明度，0代表完全透明，1代表完全不透明 |
+| Angle | int | 可选 | - | 文字旋转角度 |
+| TextAlign | Align | 可选 | [0,2] | 若存在多行文字，多行的对齐方式：<br>0: 左对齐<br>1: 居中<br>2: 右对齐 |
+| PositionX | int | 可选 | - | 水印X坐标 |
+| PositionY | int | 可选 | - | 水印Y坐标 |
+| HorizontalCenter | bool | 可选 | - | 是否水平居中，true时PositionX不生效 |
+| VerticalCenter | bool | 可选 | - | 是否垂直居中，true时PositionY不生效 |
+| RelativePosition | bool | 可选 | - | 是否使用相对位置，true时PositionX，PositionY取值[0,100]，代表水印位置距离原图的相对偏移 |
+| Replicate | bool | 可选 | - | 是否平铺 |
+| HorizontalMargin | int | 可选 | - | 多个平铺水印的水平间距，Replicate为true时生效 |
+| VerticalMargin | int | 可选 | - | 多个平铺水印的垂直间距，Replicate为true时生效 |
+| XCount | int | 可选 | - | 平铺时同一行最多出现的水印数量，Replicate为true时生效 |
+| YCount | int | 可选 | - | 平铺时同一列最多出现的水印数量，Replicate为true时生效 |
+
+## ImageWatermark 图片水印
+| 字段 | 类型 | 可选(必选) | 取值范围 | 含义 |
+|------|------|-------|-------|-----------|
+| WatermarkURL | string | 必选 | - | 水印图片URL，支持本地文件链接，也支持远程HTTP/HTTPS URL |
+| PositionX | int | 可选 | - | 水印X坐标 |
+| PositionY | int | 可选 | - | 水印Y坐标 |
+| Dissolve | float32 | 可选 | - | 透明度，0代表完全透明，1代表完全不透明 |
+| HorizontalCenter | bool | 可选 | - | 是否水平居中，true时PositionX不生效 |
+| VerticalCenter | bool | 可选 | - | 是否垂直居中，true时PositionY不生效 |
+| RelativePosition | bool | 可选 | - | 是否使用相对位置，true时PositionX，PositionY取值[0,100]，代表水印位置距离原图的相对偏移 |
+
+## HybridWatermark 混合水印
+| 字段 | 类型 | 可选(必选) | 取值范围 | 含义 |
+|------|------|-------|-------|-----------|
+| WatermarkURL | string | 必选 | - | 图片水印URL |
+| Text | string | 必选 | - | 文字水印内容 |
+| RGB | []int32 | 可选 | - | 文字颜色，长度为3 |
+| FontSize | int | 可选 | - | 字体大小 |
+| Font | string | 可选 | - | 字体 |
+| Dissolve | float32 | 可选 | - | 透明度，0代表完全透明，1代表完全不透明 |
+| PositionX | int | 可选 | - | 水印X坐标 |
+| PositionY | int | 可选 | - | 水印Y坐标 |
+| HorizontalCenter | bool | 可选 | - | 是否水平居中，true时PositionX不生效 |
+| VerticalCenter | bool | 可选 | - | 是否垂直居中，true时PositionY不生效 |
+| RelativePosition | bool | 可选 | - | 是否使用相对位置，true时PositionX，PositionY取值[0,100]，代表水印位置距离原图的相对偏移 |
+| Gap | int | 可选 | - | 文字和图片之间的间距 |
+| HybridAlign | Align | 可选 | [0,2] | 混合水印对齐方式 |
+| Type | HybridWatermarkType | 必选 | [1,5] | 混合水印类型，可选值：<br>1: 文字左图片右<br>2: 文字右图片左<br>3: 文字上图片下<br>4: 文字下图片上<br>5: 文字嵌入图片 |
+
 # Examples 示例
 
 Here are common image processing examples for reference.

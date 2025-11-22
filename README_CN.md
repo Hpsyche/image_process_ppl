@@ -165,6 +165,9 @@ func main() {
 }
 ```
 
+## 处理参数
+图片处理参数含义：[Process_Demo](./Process_Demo.md)
+
 ## 路线图
 
 - [ ] 添加更多图像滤镜

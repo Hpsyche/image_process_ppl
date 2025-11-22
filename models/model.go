@@ -25,11 +25,11 @@ type ImageProcessInfo struct {
 // FlowInfo represents the configuration information of a single image processing flow node
 type FlowInfo struct {
 	Type            ProcessType      // processing type
-	Rotate          *Rotate          // rotation parameters
-	Crop            *Crop            // cropping parameters
-	Round           *Round           // rounding parameters
 	Resize          *Resize          // resizing parameters
+	Crop            *Crop            // cropping parameters
 	AspectRatio     *AspectRatio     // aspect ratio parameters
+	Rotate          *Rotate          // rotation parameters
+	Round           *Round           // rounding parameters
 	Blur            *Blur            // blur parameters
 	ColorSpace      *ColorSpace      // color space parameters
 	TextWatermark   *TextWatermark   // text watermark parameters
