@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"image"
 	"image/color"
+	"image/gif"
 	"image/jpeg"
 	"image/png"
 	"testing"
@@ -54,6 +55,33 @@ func createTestJPEG(width, height int) ([]byte, error) {
 	if err := jpeg.Encode(&buf, img, &jpeg.Options{Quality: 90}); err != nil {
 		return nil, err
 	}
+	return buf.Bytes(), nil
+}
+
+func createAnimatedGIF() ([]byte, error) {
+	palette := color.Palette{
+		color.RGBA{R: 255, A: 255},
+		color.RGBA{G: 255, A: 255},
+	}
+
+	rect := image.Rect(0, 0, 2, 1)
+	frameA := image.NewPaletted(rect, palette)
+	frameB := image.NewPaletted(rect, palette)
+	frameA.Pix[0] = 0
+	frameA.Pix[1] = 0
+	frameB.Pix[0] = 1
+	frameB.Pix[1] = 1
+
+	var buf bytes.Buffer
+	err := gif.EncodeAll(&buf, &gif.GIF{
+		Image:     []*image.Paletted{frameA, frameB},
+		Delay:     []int{5, 5},
+		LoopCount: 0,
+	})
+	if err != nil {
+		return nil, err
+	}
+
 	return buf.Bytes(), nil
 }
 
@@ -208,5 +236,41 @@ func TestVipsReadWithInvalidData(t *testing.T) {
 				t.Errorf("vipsRead() type = %v, want %v", imgType, UNKNOWN)
 			}
 		})
+	}
+}
+
+func TestSaveGIFWithStripMetadataPreservesAnimation(t *testing.T) {
+	if !isTypeSupportedSave(GIF) {
+		t.Skip("GIF save is not supported in current libvips build")
+	}
+
+	data, err := createAnimatedGIF()
+	if err != nil {
+		t.Fatalf("Failed to create animated GIF: %v", err)
+	}
+
+	vipsInfo, err := Decode(data)
+	if err != nil {
+		t.Fatalf("Decode() error = %v", err)
+	}
+	defer vipsInfo.Clear()
+
+	out, err := vipsInfo.Save(ExportConfig{
+		Type:          GIF,
+		StripMetadata: true,
+	})
+	if err != nil {
+		t.Fatalf("Save() error = %v", err)
+	}
+
+	decoded, err := gif.DecodeAll(bytes.NewReader(out))
+	if err != nil {
+		t.Fatalf("gif.DecodeAll() error = %v", err)
+	}
+	if len(decoded.Image) != 2 {
+		t.Fatalf("unexpected frame count: got=%d want=2", len(decoded.Image))
+	}
+	if len(decoded.Delay) != 2 {
+		t.Fatalf("unexpected delay count: got=%d want=2", len(decoded.Delay))
 	}
 }

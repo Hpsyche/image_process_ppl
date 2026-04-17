@@ -426,7 +426,7 @@ vips_strip(VipsImage *in, VipsImage **out, int keep_exif_copyright)
   VipsStripOptions opts = {
     .strip_all = 0,
     .keep_exif_copyright = FALSE,
-    .keep_animation = FALSE,
+    .keep_animation = TRUE,
   };
 
   if (vips_copy(
@@ -1320,4 +1320,3 @@ clear_image(VipsImage **in)
   if (G_IS_OBJECT(*in))
     g_clear_object(in);
 }
-
