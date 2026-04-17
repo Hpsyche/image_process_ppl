@@ -1,6 +1,10 @@
 package pplvips
 
 import (
+	"bytes"
+	"image"
+	"image/color"
+	"image/jpeg"
 	"os"
 	"testing"
 
@@ -12,6 +16,44 @@ const testImg = "../testdata/ori.jpg"
 
 func getData() ([]byte, error) {
 	return os.ReadFile(testImg)
+}
+
+func createJPEGWithOrientation(width, height int, orientation uint16) ([]byte, error) {
+	img := image.NewRGBA(image.Rect(0, 0, width, height))
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			img.Set(x, y, color.RGBA{
+				R: uint8(40 * x),
+				G: uint8(80 * y),
+				B: uint8(255 - 10*x - 20*y),
+				A: 255,
+			})
+		}
+	}
+
+	var buf bytes.Buffer
+	if err := jpeg.Encode(&buf, img, nil); err != nil {
+		return nil, err
+	}
+
+	exifSegment := []byte{
+		0xFF, 0xE1, 0x00, 0x22,
+		'E', 'x', 'i', 'f', 0x00, 0x00,
+		'I', 'I', 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00,
+		0x01, 0x00,
+		0x12, 0x01,
+		0x03, 0x00,
+		0x01, 0x00, 0x00, 0x00,
+		byte(orientation), byte(orientation >> 8), 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00,
+	}
+
+	data := buf.Bytes()
+	res := make([]byte, 0, len(data)+len(exifSegment))
+	res = append(res, data[:2]...)
+	res = append(res, exifSegment...)
+	res = append(res, data[2:]...)
+	return res, nil
 }
 
 func TestExtractMeta(t *testing.T) {
@@ -486,4 +528,83 @@ func TestMultiProcess(t *testing.T) {
 		t.Fatalf("Failed to save processed image: %v", err)
 	}
 	t.Logf("Processed image saved to: %s", outputPath)
+}
+
+func TestProcess_AutoRotateUpdatesMetadataBeforeSave(t *testing.T) {
+	p := NewProcessor()
+	data, err := createJPEGWithOrientation(4, 2, 6)
+	if err != nil {
+		t.Fatalf("Failed to create oriented JPEG: %v", err)
+	}
+
+	meta, err := p.Metadata(data)
+	if err != nil {
+		t.Fatalf("Failed to extract metadata: %v", err)
+	}
+
+	resMeta, err := p.Process(meta, &pplModels.ImageProcessInfo{
+		Export: vips.ExportConfig{
+			AutoRotate: true,
+			Type:       vips.JPEG,
+		},
+	})
+	if err != nil {
+		t.Fatalf("Failed to process image: %v", err)
+	}
+
+	if resMeta.Metadata.Width != 2 || resMeta.Metadata.Height != 4 {
+		t.Fatalf("unexpected metadata size after auto rotate: got=%dx%d want=2x4", resMeta.Metadata.Width, resMeta.Metadata.Height)
+	}
+
+	outputMeta, err := p.Metadata(resMeta.Data)
+	if err != nil {
+		t.Fatalf("Failed to extract metadata from output image: %v", err)
+	}
+	if outputMeta.Metadata.Width != 2 || outputMeta.Metadata.Height != 4 {
+		t.Fatalf("unexpected output size after auto rotate: got=%dx%d want=2x4", outputMeta.Metadata.Width, outputMeta.Metadata.Height)
+	}
+}
+
+func TestProcess_AutoRotateBeforeResize(t *testing.T) {
+	p := NewProcessor()
+	data, err := createJPEGWithOrientation(4, 2, 6)
+	if err != nil {
+		t.Fatalf("Failed to create oriented JPEG: %v", err)
+	}
+
+	meta, err := p.Metadata(data)
+	if err != nil {
+		t.Fatalf("Failed to extract metadata: %v", err)
+	}
+
+	resMeta, err := p.Process(meta, &pplModels.ImageProcessInfo{
+		FlowInfos: []*pplModels.FlowInfo{
+			{
+				Type: pplModels.ProcessTypeResize,
+				Resize: &pplModels.Resize{
+					Type:  pplModels.ResizeByWidth,
+					Width: 2,
+				},
+			},
+		},
+		Export: vips.ExportConfig{
+			AutoRotate: true,
+			Type:       vips.JPEG,
+		},
+	})
+	if err != nil {
+		t.Fatalf("Failed to process image: %v", err)
+	}
+
+	if resMeta.Metadata.Width != 2 || resMeta.Metadata.Height != 4 {
+		t.Fatalf("unexpected metadata size after auto rotate + resize: got=%dx%d want=2x4", resMeta.Metadata.Width, resMeta.Metadata.Height)
+	}
+
+	outputMeta, err := p.Metadata(resMeta.Data)
+	if err != nil {
+		t.Fatalf("Failed to extract metadata from output image: %v", err)
+	}
+	if outputMeta.Metadata.Width != 2 || outputMeta.Metadata.Height != 4 {
+		t.Fatalf("unexpected output size after auto rotate + resize: got=%dx%d want=2x4", outputMeta.Metadata.Width, outputMeta.Metadata.Height)
+	}
 }

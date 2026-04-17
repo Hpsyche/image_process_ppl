@@ -143,6 +143,7 @@ int vips_colourspace_issupported_bridge(VipsImage *in);
 int vips_colourspace_bridge(VipsImage *in, VipsImage **out, VipsInterpretation space);
 int vips_type_find_save_bridge(int t);
 int vips_rotate_bridge(VipsImage *in, VipsImage **out, int angle);
+int vips_flip_horizontal_bridge(VipsImage *in, VipsImage **out);
 int vips_autorot_bridge(VipsImage *in, VipsImage **out);
 int vips_embed_bridge(VipsImage *in, VipsImage **out, int left, int top, int width, int height, int extend, double r, double g, double b);
 int vips_icc_transform_bridge(VipsImage *in, VipsImage **out);

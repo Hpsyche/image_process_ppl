@@ -48,6 +48,18 @@ func (f *Processor) Process(imageInfo *pplModels.ImageInfo, processInfo *pplMode
 	}
 	defer vipsInfo.Clear()
 
+	exportCfg := processInfo.Export
+	if exportCfg.AutoRotate {
+		vipsInfo.AutoRotate()
+		if vipsInfo.Error != nil {
+			return nil, vipsInfo.Error
+		}
+		vipsInfo.Meta.Width = int(vipsInfo.Image.Xsize)
+		vipsInfo.Meta.Height = int(vipsInfo.Image.Ysize)
+		// The image has already been normalized for geometry-sensitive steps.
+		exportCfg.AutoRotate = false
+	}
+
 	// Generate processing job information
 	pplJobInfo := f.generatePPLJobInfo(processInfo.FlowInfos)
 	// Execute each processing operation in sequence
@@ -68,12 +80,12 @@ func (f *Processor) Process(imageInfo *pplModels.ImageInfo, processInfo *pplMode
 		vipsInfo.Meta.Height = int(vipsInfo.Image.Ysize)
 	}
 	// Save the processed image
-	res, err := vipsInfo.Save(processInfo.Export)
+	res, err := vipsInfo.Save(exportCfg)
 	if err != nil {
 		return nil, err
 	}
-	if processInfo.Export.Type != vips.UNKNOWN {
-		vipsInfo.Meta.Type = processInfo.Export.Type
+	if exportCfg.Type != vips.UNKNOWN {
+		vipsInfo.Meta.Type = exportCfg.Type
 	}
 	return &pplModels.ImageInfo{
 		Data: res,

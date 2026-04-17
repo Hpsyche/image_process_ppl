@@ -31,6 +31,34 @@ func (i *VipsInfo) Rotate(angle Angle) *VipsInfo {
 	return i
 }
 
+func (i *VipsInfo) FlipHorizontal() *VipsInfo {
+	if i.Error != nil {
+		return i
+	}
+	i.Image, i.Error = vipsFlipHorizontal(i.Image)
+	return i
+}
+
+func (i *VipsInfo) AutoRotate() *VipsInfo {
+	if i.Error != nil {
+		return i
+	}
+	if angle, flipHorizontal, ok := autoRotateTransform(i.Data); ok {
+		if angle != D0 {
+			i.Rotate(angle)
+		}
+		if i.Error != nil {
+			return i
+		}
+		if flipHorizontal {
+			i.FlipHorizontal()
+		}
+		return i
+	}
+	i.Image, i.Error = vipsAutoRotate(i.Image)
+	return i
+}
+
 func (i *VipsInfo) Round(inCircleRadius, roundedRectRadius int) *VipsInfo {
 	if i.Error != nil {
 		return i

@@ -636,6 +636,14 @@ int vips_smartcrop_bridge(VipsImage *in, VipsImage **out, int width, int height)
 /**
  * Auto rotate image
  */
+int vips_flip_horizontal_bridge(VipsImage *in, VipsImage **out)
+{
+	return vips_flip(in, out, VIPS_DIRECTION_HORIZONTAL, NULL);
+}
+
+/**
+ * Auto rotate image
+ */
 int vips_autorot_bridge(VipsImage *in, VipsImage **out)
 {
 	return vips_autorot(in, out, NULL);

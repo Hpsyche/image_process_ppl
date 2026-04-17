@@ -321,6 +321,18 @@ func vipsAutoRotate(image *C.VipsImage) (*C.VipsImage, error) {
 	return out, nil
 }
 
+func vipsFlipHorizontal(image *C.VipsImage) (*C.VipsImage, error) {
+	var out *C.VipsImage
+	defer C.g_object_unref(C.gpointer(image))
+
+	err := C.vips_flip_horizontal_bridge(image, &out)
+	if err != 0 {
+		return nil, catchVipsError()
+	}
+
+	return out, nil
+}
+
 // vipsStrip removes all metadata from the image
 func vipsStrip(image *C.VipsImage) (*C.VipsImage, error) {
 	var out *C.VipsImage
