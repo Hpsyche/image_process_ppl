@@ -43,6 +43,8 @@ func (i *VipsInfo) AutoRotate() *VipsInfo {
 	if i.Error != nil {
 		return i
 	}
+	// Decode-from-buffer does not reliably expose EXIF orientation to libvips on every build,
+	// so prefer parsing the original JPEG bytes ourselves and only fall back to vips_autorot.
 	if angle, flipHorizontal, ok := autoRotateTransform(i.Data); ok {
 		if angle != D0 {
 			i.Rotate(angle)

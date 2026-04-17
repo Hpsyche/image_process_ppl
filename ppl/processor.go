@@ -50,6 +50,8 @@ func (f *Processor) Process(imageInfo *pplModels.ImageInfo, processInfo *pplMode
 
 	exportCfg := processInfo.Export
 	if exportCfg.AutoRotate {
+		// Normalize orientation before any geometry-sensitive step so resize/crop/watermark
+		// all work on the display orientation instead of the stored pixel matrix.
 		vipsInfo.AutoRotate()
 		if vipsInfo.Error != nil {
 			return nil, vipsInfo.Error

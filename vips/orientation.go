@@ -5,6 +5,8 @@ import (
 	"encoding/binary"
 )
 
+// autoRotateTransform mirrors libvips' EXIF orientation mapping so callers can
+// normalize buffer-loaded JPEGs before entering the main processing pipeline.
 func autoRotateTransform(buf []byte) (angle Angle, flipHorizontal bool, ok bool) {
 	orientation, ok := jpegEXIFOrientation(buf)
 	if !ok {
@@ -31,6 +33,8 @@ func autoRotateTransform(buf []byte) (angle Angle, flipHorizontal bool, ok bool)
 	}
 }
 
+// jpegEXIFOrientation scans JPEG APP1 segments and extracts the EXIF orientation tag
+// without fully decoding the image.
 func jpegEXIFOrientation(buf []byte) (uint16, bool) {
 	if len(buf) < 4 || buf[0] != 0xFF || buf[1] != 0xD8 {
 		return 0, false
@@ -71,6 +75,8 @@ func jpegEXIFOrientation(buf []byte) (uint16, bool) {
 	return 0, false
 }
 
+// tiffOrientation reads the orientation entry from the embedded TIFF payload
+// inside the EXIF block.
 func tiffOrientation(tiff []byte) (uint16, bool) {
 	if len(tiff) < 8 {
 		return 0, false
