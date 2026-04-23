@@ -53,7 +53,7 @@ RUN echo '##### Build libspng #####' && \
         make && \
         make install
 
-ARG LIBAVIF_VERSION=3.8.0
+ARG LIBAVIF_VERSION=3.8.3
 
 RUN echo '##### Build libaom #####' && \
         cd / && \
@@ -69,7 +69,7 @@ RUN echo '##### Build libaom #####' && \
         rm -rf aom && \
         rm -rf build_aom
 
-ARG LIBHEIF_VERSION=1.17.6
+ARG LIBHEIF_VERSION=1.20.2
 
 RUN echo '##### Build libheif #####' && \
         # libheif dependencies
@@ -89,15 +89,21 @@ RUN echo '##### Build libvips #####' && \
         cd /tmp && \
         curl -OL https://github.com/libvips/libvips/releases/download/v${LIBVIPS_VERSION}/vips-${LIBVIPS_VERSION}.tar.xz && \
         tar xvJf vips-$LIBVIPS_VERSION.tar.xz && \
-        cd /tmp/vips-$LIBVIPS_VERSION &&  \
-        apt-get update && apt-get install -y libgirepository1.0-dev python3-pip && \
-        pip3 install --target=/usr/bin --upgrade meson==0.56.0 && \
-        meson build --libdir=lib --buildtype=release -Dintrospection=disabled && \
-        cd build && \
-        meson compile && \
-        meson test && \
-        meson install && \
-        rm -rf /tmp/vips*
+        cd /tmp/vips-$LIBVIPS_VERSION && \
+        apt-get update && \
+        apt-get install -y --no-install-recommends \
+        libgirepository1.0-dev \
+        python3-dev \
+        python3-venv \
+        curl \
+        build-essential && \
+        curl -sSL https://bootstrap.pypa.io/pip/3.8/get-pip.py -o get-pip.py && \
+        python3 get-pip.py --upgrade && \
+        pip3 install --upgrade meson==0.56.2 ninja && \
+        meson setup build --libdir=lib --buildtype=release -Dintrospection=disabled && \
+        meson compile -C build && \
+        meson test -C build && \
+        meson install -C build && \
+        rm -rf /tmp/vips* /tmp/get-pip.py
 
 ENV LD_LIBRARY_PATH=/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/local/lib
-
