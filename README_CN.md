@@ -78,6 +78,37 @@ docker build -t image_process_v1 Dockerfile
 go get github.com/hpsyche/image-process-ppl
 ```
 
+## 在线 Demo
+
+仓库现在内置了一个可部署的浏览器演示，前端资源位于 `frontend/`，服务入口位于 `cmd/demo/`。
+
+前端说明文档：
+
+- [前端 Demo 说明](./frontend/README_CN.md)
+- [Frontend Demo Guide](./frontend/README.md)
+
+本地启动方式：
+
+```bash
+go run ./cmd/demo
+```
+
+启动后访问 `http://localhost:8080`，即可上传图片、组合这个工程支持的处理链能力、在线预览处理结果并下载输出文件。
+
+如需修改端口，可通过 `PORT` 环境变量指定，例如：
+
+```bash
+PORT=9090 go run ./cmd/demo
+```
+
+如果你需要把前端静态资源单独导出，可以执行：
+
+```bash
+./script/deploy_frontend.sh
+```
+
+前端本身仍然是纯静态 HTML/CSS/JS，所以独立前端工程只是可选项，通常只在单独调试 UI 时才需要。
+
 ## 快速开始
 
 ### 获取图像元数据

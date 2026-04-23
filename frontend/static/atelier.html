@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>在线图片处理工作台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css"
+    />
+    <link rel="stylesheet" href="/atelier.css" />
+  </head>
+  <body class="atelier-body">
+    <form id="process-form" class="atelier-shell">
+      <header class="workspace-header">
+        <div class="workspace-copy">
+          <p class="eyebrow">Image Process PPL</p>
+          <h1 data-i18n="page.heading">在线图片处理工作台</h1>
+        </div>
+        <div class="workspace-actions">
+          <div class="locale-switch" role="group" aria-label="Switch language">
+            <button class="locale-button" type="button" data-locale-switch="zh">中文</button>
+            <button class="locale-button" type="button" data-locale-switch="en">EN</button>
+          </div>
+          <div id="status-text" class="status-banner">
+            <span class="icon-slot" data-icon="info"></span>
+            <span>等待图片上传</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="workbench-grid">
+        <div class="preview-column">
+          <article class="panel preview-panel atelier-upload">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Source</p>
+                <h2 data-i18n="source.title">原图</h2>
+              </div>
+              <span id="source-status-pill" class="status-pill">
+                <span class="icon-slot" data-icon="upload"></span>
+                <span>等待上传</span>
+              </span>
+            </div>
+            <input id="image" type="file" accept="image/*" required />
+            <div class="preview-panel-body">
+              <div class="preview-frame source-frame">
+                <div class="preview-media">
+                  <img id="source-preview" class="is-hidden" alt="原图预览" />
+                </div>
+                <div id="source-preview-state" class="preview-state">请先上传图片</div>
+              </div>
+              <aside class="preview-side">
+                <div class="guide-card" data-guide-card="source">
+                  <span class="guide-card-step">01</span>
+                  <div class="guide-card-copy">
+                    <strong data-i18n="guide.source.title">上传图片</strong>
+                    <p data-i18n="guide.source.body">点击左侧画布选择源图，原图信息会显示在右侧。</p>
+                  </div>
+                </div>
+                <div class="panel-meta panel-meta-side">
+                  <span data-i18n="source.meta.label">源图信息</span>
+                  <strong id="source-meta">等待上传</strong>
+                </div>
+                <div id="source-facts" class="fact-column"></div>
+              </aside>
+            </div>
+          </article>
+
+          <article class="panel preview-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Preview</p>
+                <h2 data-i18n="preview.title">实时预览</h2>
+              </div>
+              <span id="result-status-pill" class="status-pill is-success">
+                <span class="icon-slot" data-icon="spark"></span>
+                <span>待生成</span>
+              </span>
+            </div>
+            <div class="preview-panel-body">
+              <div class="preview-frame result-frame">
+                <div class="preview-media">
+                  <img id="result-preview" class="is-hidden" alt="处理结果预览" />
+                </div>
+                <div id="result-preview-state" class="preview-state">请先上传图片</div>
+              </div>
+              <aside class="preview-side">
+                <div class="panel-meta panel-meta-side">
+                  <span data-i18n="preview.meta.label">输出信息</span>
+                  <strong id="result-meta">尚未生成</strong>
+                </div>
+                <div id="result-facts" class="fact-column"></div>
+              </aside>
+            </div>
+          </article>
+        </div>
+
+        <div class="control-column">
+          <aside class="panel export-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Export</p>
+              <h2 data-i18n="export.title">导出策略</h2>
+            </div>
+          </div>
+
+            <div class="guide-card" data-guide-card="export">
+              <span class="guide-card-step">02</span>
+              <div class="guide-card-copy">
+                <strong data-i18n="guide.export.title">目标导出图片格式</strong>
+                <p data-i18n="guide.export.body">先确认输出格式，再按需调整质量、压缩和元数据策略。</p>
+              </div>
+            </div>
+
+            <div class="export-layout">
+              <div id="export-fields" class="field-grid form-grid"></div>
+
+              <div class="toggle-stack">
+                <label class="toggle-chip">
+                  <input id="auto-preview" type="checkbox" checked />
+                  <span data-i18n="toggle.autoPreview">自动预览</span>
+                </label>
+                <label class="toggle-chip" data-export-toggle="autoRotate">
+                  <input data-export-field="autoRotate" type="checkbox" checked />
+                  <span data-i18n="toggle.autoRotate">自动纠正方向</span>
+                </label>
+                <label class="toggle-chip" data-export-toggle="stripMetadata">
+                  <input data-export-field="stripMetadata" type="checkbox" />
+                  <span data-i18n="toggle.stripMetadata">剥离元数据</span>
+                </label>
+                <label class="toggle-chip" data-export-toggle="lossless">
+                  <input data-export-field="lossless" type="checkbox" />
+                  <span data-i18n="toggle.lossless">无损输出</span>
+                </label>
+                <label class="toggle-chip" data-export-toggle="palette">
+                  <input data-export-field="palette" type="checkbox" />
+                  <span data-i18n="toggle.palette">PNG 调色板</span>
+                </label>
+                <label class="toggle-chip" data-export-toggle="smartSubSample">
+                  <input data-export-field="smartSubSample" type="checkbox" checked />
+                  <span data-i18n="toggle.smartSubSample">智能色度抽样</span>
+                </label>
+                <label class="toggle-chip" data-export-toggle="interlace">
+                  <input data-export-field="interlace" type="checkbox" />
+                  <span data-i18n="toggle.interlace">渐进/交错扫描</span>
+                </label>
+              </div>
+            </div>
+          </aside>
+
+          <section class="panel workflow-panel">
+            <div class="panel-head panel-head-stack">
+              <div>
+                <p class="eyebrow">Pipeline</p>
+                <h2 data-i18n="workflow.title">多处理任务流</h2>
+              </div>
+              <div class="pipeline-toolbar">
+                <label class="inline-select" for="step-type-select">
+                  <span class="icon-slot" data-icon="plus"></span>
+                  <span class="select-shell">
+                    <select id="step-type-select" aria-label="选择步骤类型"></select>
+                    <span class="select-caret icon-slot" data-icon="arrowDown"></span>
+                  </span>
+                </label>
+                <button id="add-step-button" class="button primary" type="button">
+                  <span class="icon-slot" data-icon="plus"></span>
+                  <span data-i18n="workflow.addStep">添加步骤</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="guide-card" data-guide-card="pipeline">
+              <span class="guide-card-step">03</span>
+              <div class="guide-card-copy">
+                <strong data-i18n="guide.pipeline.title">任务流添加</strong>
+                <p data-i18n="guide.pipeline.body">按顺序加入处理节点，右侧预览会随着参数变化实时刷新。</p>
+              </div>
+            </div>
+
+            <div id="flow-summary" class="flow-summary"></div>
+            <div id="step-list" class="step-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <footer class="dock-shell">
+        <div class="dock-main">
+          <button id="process-button" class="button primary" type="submit">
+            <span class="icon-slot" data-icon="play"></span>
+            <span data-i18n="dock.run">运行流程</span>
+          </button>
+          <button id="reset-button" class="button" type="button">
+            <span class="icon-slot" data-icon="reset"></span>
+            <span data-i18n="dock.reset">重置</span>
+          </button>
+        </div>
+        <div class="dock-actions">
+          <div class="guide-card guide-card-inline" data-guide-card="delivery">
+            <span class="guide-card-step">04</span>
+            <div class="guide-card-copy">
+              <strong data-i18n="guide.delivery.title">下载图片或导出代码</strong>
+              <p data-i18n="guide.delivery.body">确认预览满意后下载图片，或导出 JSON / Struct / Go 代码。</p>
+            </div>
+          </div>
+          <div class="dock-menu">
+            <button id="code-export-trigger" class="button" type="button" aria-haspopup="menu" aria-expanded="false">
+              <span class="icon-slot" data-icon="deploy"></span>
+              <span data-i18n="dock.codeExport">代码导出</span>
+            </button>
+            <div id="code-export-menu" class="dock-popover hidden" role="menu" aria-label="选择导出格式">
+              <button type="button" class="export-kind-button" data-export-preview-kind="json" data-i18n="code.kind.json">参数 JSON</button>
+              <button type="button" class="export-kind-button" data-export-preview-kind="struct" data-i18n="code.kind.struct">处理 Struct</button>
+              <button type="button" class="export-kind-button" data-export-preview-kind="code" data-i18n="code.kind.code">处理代码</button>
+            </div>
+          </div>
+          <a id="download-link" class="button hidden" download="processed-image">
+            <span class="icon-slot" data-icon="download"></span>
+            <span data-i18n="dock.download">下载图片</span>
+          </a>
+        </div>
+      </footer>
+
+      <div id="export-modal" class="export-modal hidden" aria-hidden="true">
+        <button class="export-modal-backdrop" type="button" data-export-modal-close aria-label="关闭代码预览"></button>
+        <section class="export-modal-panel" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+          <div class="export-modal-head">
+            <div>
+              <p class="eyebrow" data-i18n="dock.codeExport">代码导出</p>
+              <h2 id="export-modal-title">参数 JSON</h2>
+            </div>
+            <div class="export-modal-actions">
+              <button id="copy-export-button" class="button" type="button">
+                <span class="icon-slot" data-icon="duplicate"></span>
+                <span data-i18n="code.copy">复制到剪贴板</span>
+              </button>
+              <button id="close-export-modal" class="button" type="button" data-export-modal-close>
+                <span class="icon-slot" data-icon="close"></span>
+                <span data-i18n="common.close">关闭</span>
+              </button>
+            </div>
+          </div>
+          <div id="export-preview" class="export-preview" aria-label="导出代码预览"></div>
+        </section>
+      </div>
+
+      <div id="preview-modal" class="preview-modal hidden" aria-hidden="true">
+        <button class="preview-modal-backdrop" type="button" data-preview-modal-close aria-label="关闭大图预览"></button>
+        <section class="preview-modal-panel" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+          <div class="preview-modal-head">
+            <div>
+              <p class="eyebrow">Preview Zoom</p>
+              <h2 id="preview-modal-title" data-i18n="preview.zoom.title">实时预览大图</h2>
+            </div>
+            <div class="preview-modal-actions">
+              <span id="preview-modal-meta" class="preview-modal-meta">尚未生成</span>
+              <button class="button" type="button" data-preview-modal-close>
+                <span class="icon-slot" data-icon="close"></span>
+                <span data-i18n="common.close">关闭</span>
+              </button>
+            </div>
+          </div>
+          <div class="preview-modal-stage">
+            <img id="preview-modal-image" alt="实时预览大图" />
+          </div>
+        </section>
+      </div>
+    </form>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js" defer></script>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

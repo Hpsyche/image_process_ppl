@@ -78,6 +78,37 @@ docker build -t image_process_v1 Dockerfile
 go get github.com/hpsyche/image-process-ppl
 ```
 
+## Web Demo
+
+This repository now includes a deployable browser demo under `frontend/` and `cmd/demo/`.
+
+Frontend docs:
+
+- [Frontend Demo Guide](./frontend/README.md)
+- [Frontend Demo Guide (Chinese)](./frontend/README_CN.md)
+
+Start it locally with:
+
+```bash
+go run ./cmd/demo
+```
+
+Then open `http://localhost:8080` to upload an image, compose the supported processing pipeline online, preview the result, and download the output.
+
+You can change the listening port through `PORT`, for example:
+
+```bash
+PORT=9090 go run ./cmd/demo
+```
+
+If you need to export the frontend as static files, run:
+
+```bash
+./script/deploy_frontend.sh
+```
+
+The frontend remains plain static HTML/CSS/JS, so a separate frontend project is optional and only needed if you want standalone UI debugging.
+
 ## Quick Start
 
 ### GetImageMeta
