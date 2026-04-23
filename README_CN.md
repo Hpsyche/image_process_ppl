@@ -2,6 +2,12 @@
 
 # 图像处理管道
 
+> **Description / 项目描述**
+>
+> **EN:** A libvips-powered image processing pipeline for image metadata querying, composable transformations, and browser-based preview and export workflows.
+>
+> **中文：** 一个基于 libvips 的高性能图像处理管道，支持图像元数据查询、可组合的处理能力，以及浏览器端预览与导出工作流。
+
 一个高性能的图像处理管道组件，提供灵活且可扩展的方式来处理各种图像操作。
 
 ## 简介

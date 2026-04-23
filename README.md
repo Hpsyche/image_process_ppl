@@ -2,6 +2,12 @@
 
 # Image Processing Pipeline
 
+> **Description**
+>
+> **EN:** A libvips-powered image processing pipeline for image metadata querying, composable transformations, and browser-based preview and export workflows.
+>
+> **中文：** 一个基于 libvips 的高性能图像处理管道，支持图像元数据查询、可组合的处理能力，以及浏览器端预览与导出工作流。
+
 A high-performance image processing pipeline component that provides a flexible and extensible way to process images with various operations.
 
 ## Introduction
